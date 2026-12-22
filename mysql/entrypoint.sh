@@ -3,8 +3,7 @@ set -eu
 
 : "${RAILWAY_PRIVATE_DOMAIN:?Railway private DNS must be enabled for the MySQL service}"
 
-umask 077
-tls_dir=/etc/mysql/tls
+umask 077tls_dir=/var/lib/mysql/tls
 mkdir -p "$tls_dir"
 
 if [ ! -s "$tls_dir/ca.pem" ] || [ ! -s "$tls_dir/ca-key.pem" ]; then
