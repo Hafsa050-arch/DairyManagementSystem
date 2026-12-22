@@ -43,6 +43,7 @@ printf 'DSMS MySQL CA certificate for DB_SSL_CA_CONTENT:\n'
 cat "$tls_dir/ca.pem"
 
 exec docker-entrypoint.sh mysqld \
+  --datadir=/var/lib/mysql/data \
   --require_secure_transport=ON \
   --ssl-ca="$tls_dir/ca.pem" \
   --ssl-cert="$tls_dir/server-cert.pem" \
