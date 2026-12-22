@@ -1,0 +1,95 @@
+# Dairy Shop Management System (DSMS)
+
+A complete, full-stack web application for managing a dairy shop selling Milk, Yogurt, Butter, and Desi Ghee — covering suppliers, inventory, monthly subscriptions, daily deliveries, walk-in POS, additional purchases, billing, partial payments, expenses, profit analysis, dashboards, and 10 exportable reports.
+
+> **Database Note (Deviation from original spec):** PostgreSQL and Docker were not installed on the target machine, while **MySQL 8.0** was already installed and running locally. Per the user's choice, the backend uses **MySQL 8.0** (`mysql2/promise` with parameterized queries, InnoDB transactions, CHECK constraints, and stored generated unique indexes) and `docker-compose.yml` configures MySQL 8.0 + phpMyAdmin. All 17 domain tables, 3NF/BCNF structure, and every business rule are strictly preserved.
+
+## Prerequisites
+- **Node.js 20+** and **npm**
+- **MySQL 8.0+** (local service OR via `docker compose up -d`)
+
+## Quick Start
+
+### 1. Database Setup
+Either use your running local MySQL 8.0 server, OR start MySQL + phpMyAdmin via Docker:
+```bash
+docker compose up -d
+```
+
+### 2. Backend Setup
+```bash
+cd backend
+cp .env.example .env
+# Edit .env with your MySQL DB_USER, DB_PASSWORD, and a strong JWT_SECRET
+npm install
+npm run migrate
+npm run seed
+npm run dev
+```
+The API runs at `http://localhost:4000/api`.
+
+### 3. Frontend Setup
+```bash
+cd frontend
+npm install
+npm run dev
+```
+The web app runs at `http://localhost:5173`.
+
+## Default Seed Logins
+Password is read from `SEED_DEFAULT_PASSWORD` in `backend/.env` (default: `Dairy@123`).
+
+| Role | Username | Lands On |
+|------|----------|----------|
+| ADMIN | `admin1` | Dashboard |
+| MANAGER | `manager1` | Dashboard |
+| CASHIER | `cashier1` | POS (Walk-in) |
+| DELIVERY | `rider1`, `rider2` | My Deliveries |
+
+## Running Tests
+
+### Backend API Tests (Vitest + Supertest)
+```bash
+cd backend
+npm test
+```
+
+### Frontend End-to-End Tests (Playwright)
+With both backend and frontend running:
+```bash
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+## Project Structure
+```
+dsms/
+├── backend/
+│   ├── migrations/001_init_schema.sql
+│   ├── src/
+│   │   ├── config/          # env validation & mysql2 pool/withTransaction
+│   │   ├── middleware/      # JWT auth + RBAC + idle expiry, Zod, error handler
+│   │   ├── routes/          # Express REST routers under /api
+│   │   ├── services/        # Transactional business logic (1 file per module)
+│   │   ├── scripts/         # migrate.ts & idempotent seed.ts
+│   │   └── utils/           # errors, dates, pagination, audit, CSV
+│   └── tests/api.test.ts
+├── frontend/
+│   ├── src/
+│   │   ├── components/      # Layout, sidebar, UI primitives, Toast
+│   │   ├── lib/             # api client, PKR/date formatters, auth, theme
+│   │   └── pages/           # All 16+ screens (Dashboard, POS, 360°, Reports...)
+│   └── e2e/dsms.spec.ts
+├── docs/
+│   ├── ERD.md               # Mermaid ER diagram
+│   ├── BUSINESS_RULES.md    # Business rules viva guide
+│   └── API.md               # REST endpoint & RBAC reference
+└── docker-compose.yml
+```
+
+## Currency & Date Conventions
+- Currency: **PKR** formatted as `Rs 12,500`
+- Dates: `DD-MMM-YYYY` (e.g., `21-Dec-2026`)
+- Tabular numbers right-aligned in all financial tables
+- Status badges: Green (`PAID`, `DELIVERED`, `OK`, `ACTIVE`), Amber (`PARTIAL`, `LOW`, `PENDING`, `PAUSED`), Red (`UNPAID`, `MISSED`, `OUT`, `CANCELLED`)

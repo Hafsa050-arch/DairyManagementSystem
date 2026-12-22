@@ -1,0 +1,41 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: dsms-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-dsms_root_change_me}
+      MYSQL_DATABASE: ${DB_NAME:-dsms}
+      MYSQL_USER: ${DB_USER:-dsms_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-dsms_pass_change_me}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - dsms_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-dsms_root_change_me}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: dsms-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: ${DB_USER:-dsms_user}
+      PMA_PASSWORD: ${DB_PASSWORD:-dsms_pass_change_me}
+    ports:
+      - "8080:80"
+
+volumes:
+  dsms_mysql_data:

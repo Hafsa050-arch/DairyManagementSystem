@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 140 25% 98%;
+    --foreground: 150 25% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 150 25% 11%;
+    --primary: 146 65% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 142 30% 94%;
+    --secondary-foreground: 146 50% 20%;
+    --muted: 140 18% 94%;
+    --muted-foreground: 150 10% 40%;
+    --accent: 142 40% 91%;
+    --accent-foreground: 146 55% 22%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 142 18% 87%;
+    --input: 142 18% 84%;
+    --ring: 146 65% 28%;
+    --radius: 0.625rem;
+  }
+
+  .dark {
+    --background: 150 20% 7%;
+    --foreground: 140 15% 93%;
+    --card: 150 18% 10%;
+    --card-foreground: 140 15% 93%;
+    --primary: 146 58% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 150 16% 16%;
+    --secondary-foreground: 140 18% 88%;
+    --muted: 150 15% 15%;
+    --muted-foreground: 140 10% 62%;
+    --accent: 148 25% 18%;
+    --accent-foreground: 142 40% 85%;
+    --destructive: 0 65% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 150 14% 20%;
+    --input: 150 14% 22%;
+    --ring: 146 58% 42%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-only-full {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
