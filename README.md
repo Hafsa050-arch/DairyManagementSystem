@@ -44,9 +44,9 @@ npm run dev
 The web app runs at `http://localhost:5173`.
 
 ### Railway Hosting
-The repository includes a Docker deployment that serves the frontend and API from one public web service. A separate MySQL 8.0 service is required. Do not commit deployment credentials or copy the local database to Railway.
+The repository includes a Docker deployment that serves the frontend and API from one public web service. A separate MySQL 8.0 service is required. The `mysql` folder contains a MySQL 8.0 image that generates a private CA and a hostname-verified server certificate at startup; keep its Railway private networking enabled and attach a persistent volume at `/var/lib/mysql`. Do not commit deployment credentials or copy the local database to Railway.
 
-Set Railway service variables using references to the MySQL service for `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. Use `DB_TLS_MODE=verify`; do not use local-only mode for cloud hosting. If the MySQL server uses a private certificate, provide its CA as `DB_SSL_CA_CONTENT` and ensure the server certificate matches the configured database hostname.
+For the database service, set `MYSQL_DATABASE=dsms`, `MYSQL_USER=dsms_user`, and unique private values for `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD`. For the web service, set `DB_HOST` to a Railway variable reference for the MySQL service's `RAILWAY_PRIVATE_DOMAIN`, `DB_PORT=3306`, and reference its `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE` for `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. Use `DB_TLS_MODE=verify`; do not use local-only mode for cloud hosting. Copy the public CA certificate printed in the MySQL service logs into the web service's `DB_SSL_CA_CONTENT` variable.
 
 Set unique, private values for `JWT_SECRET` and `SEED_DEFAULT_PASSWORD` in Railway before deploying. Production refuses the example defaults. The deployment start script applies unapplied migrations and seeds an empty demo database idempotently. Railway Trial credits are temporary; ongoing availability depends on the account's current plan and remaining usage.
 
