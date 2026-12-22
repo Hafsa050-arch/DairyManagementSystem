@@ -17,6 +17,11 @@ const envSchema = z.object({
     .trim()
     .optional()
     .transform((value) => value || undefined),
+  DB_SSL_CA_CONTENT: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || undefined),
   JWT_SECRET: z.string().min(16).default('dev_only_dsms_secret_change_in_production_32chars'),
   JWT_IDLE_MINUTES: z.coerce.number().int().positive().default(30),
   COOKIE_SECURE: z
@@ -34,3 +39,18 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+if (env.NODE_ENV === 'production') {
+  if (env.JWT_SECRET === 'dev_only_dsms_secret_change_in_production_32chars') {
+    console.error('JWT_SECRET must be set to a unique value in production.');
+    process.exit(1);
+  }
+  if (env.SEED_DEFAULT_PASSWORD === 'Dairy@123') {
+    console.error('SEED_DEFAULT_PASSWORD must be set to a unique value in production.');
+    process.exit(1);
+  }
+  if (env.DB_TLS_MODE !== 'verify') {
+    console.error('DB_TLS_MODE=verify is required in production.');
+    process.exit(1);
+  }
+}

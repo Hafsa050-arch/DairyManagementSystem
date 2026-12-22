@@ -13,7 +13,8 @@ async function start(): Promise<void> {
     process.exit(1);
   }
 
-  const server = app.listen(env.PORT, '127.0.0.1', () => {
+  const host = env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1';
+  const server = app.listen(env.PORT, host, () => {
     console.log(`[server] DSMS API running at http://localhost:${env.PORT}/api`);
   });
 

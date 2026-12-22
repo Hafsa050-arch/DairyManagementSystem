@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import path from 'node:path';
 import { env } from './config/env';
 import authRoutes from './routes/auth.routes';
 import coreRoutes from './routes/core.routes';
@@ -40,6 +41,16 @@ export function createApp(): express.Application {
   app.use('/api/*', (_req, _res, next) => {
     next(Errors.notFound('API endpoint not found'));
   });
+
+  if (env.NODE_ENV === 'production') {
+    const publicDir = path.resolve(__dirname, '../public');
+    app.use(express.static(publicDir));
+    app.get('*', (_req, res, next) => {
+      res.sendFile(path.join(publicDir, 'index.html'), (err) => {
+        if (err) next(err);
+      });
+    });
+  }
 
   // Centralized error handler
   app.use(errorHandler);

@@ -10,6 +10,13 @@ A complete, full-stack web application for managing a dairy shop selling Milk, Y
 
 ## Quick Start
 
+### Start on Windows
+Double-click `Start DSMS.bat` whenever you want to run the existing frontend and backend. It opens their terminal windows, waits for the local services, and opens the website:
+- Frontend: `http://127.0.0.1:5173/`
+- Backend API: `http://127.0.0.1:4000/api`
+
+These are local development URLs; they work only while this computer is on and the servers are running. The launcher does not run database migrations or seeds.
+
 ### 1. Database Setup
 Either use your running local MySQL 8.0 server, OR start MySQL + phpMyAdmin via Docker:
 ```bash
@@ -35,6 +42,13 @@ npm install
 npm run dev
 ```
 The web app runs at `http://localhost:5173`.
+
+### Railway Hosting
+The repository includes a Docker deployment that serves the frontend and API from one public web service. A separate MySQL 8.0 service is required. Do not commit deployment credentials or copy the local database to Railway.
+
+Set Railway service variables using references to the MySQL service for `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. Use `DB_TLS_MODE=verify`; do not use local-only mode for cloud hosting. If the MySQL server uses a private certificate, provide its CA as `DB_SSL_CA_CONTENT` and ensure the server certificate matches the configured database hostname.
+
+Set unique, private values for `JWT_SECRET` and `SEED_DEFAULT_PASSWORD` in Railway before deploying. Production refuses the example defaults. The deployment start script applies unapplied migrations and seeds an empty demo database idempotently. Railway Trial credits are temporary; ongoing availability depends on the account's current plan and remaining usage.
 
 ## Default Seed Logins
 Password is read from `SEED_DEFAULT_PASSWORD` in `backend/.env` (default: `Dairy@123`).

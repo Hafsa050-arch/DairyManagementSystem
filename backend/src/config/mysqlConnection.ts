@@ -24,7 +24,11 @@ export function getMysqlConnectionOptions(includeDatabase = true) {
   return {
     ...connection,
     ssl: {
-      ...(env.DB_SSL_CA ? { ca: readFileSync(env.DB_SSL_CA) } : {}),
+      ...(env.DB_SSL_CA_CONTENT
+        ? { ca: Buffer.from(env.DB_SSL_CA_CONTENT.replace(/\\n/g, '\n')) }
+        : env.DB_SSL_CA
+          ? { ca: readFileSync(env.DB_SSL_CA) }
+          : {}),
       rejectUnauthorized: true,
       verifyIdentity: true,
     },
